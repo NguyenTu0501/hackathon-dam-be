@@ -12,6 +12,8 @@ export interface Expense {
   title: string;
   amount: number;
   category: ExpenseCategory;
+  paidBy: string;
+  note: string;
   settled: boolean;
 }
 
@@ -19,12 +21,16 @@ export interface CreateExpenseDto {
   title: string;
   amount: number;
   category: ExpenseCategory;
+  paidBy: string;
+  note?: string;
 }
 
 export interface UpdateExpenseDto {
   title?: string;
   amount?: number;
   category?: ExpenseCategory;
+  paidBy?: string;
+  note?: string;
   settled?: boolean;
 }
 

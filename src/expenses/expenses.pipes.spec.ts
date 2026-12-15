@@ -13,11 +13,13 @@ describe('Expenses Pipes', () => {
   const idPipe = new ParsePositiveIntPipe();
   const categoryPipe = new ParseCategoryQueryPipe();
 
-  it('trims title and strips unknown fields on create', () => {
+  it('trims title/paidBy/note and strips unknown fields on create', () => {
     const result = createPipe.transform({
       title: '  Ăn trưa  ',
       amount: 45000,
       category: 'food',
+      paidBy: '  An  ',
+      note: '  Bún bò Huế  ',
       isAdmin: true,
       id: 999,
       settled: true,
@@ -27,32 +29,120 @@ describe('Expenses Pipes', () => {
       title: 'Ăn trưa',
       amount: 45000,
       category: 'food',
+      paidBy: 'An',
+      note: 'Bún bò Huế',
     });
   });
 
-  it('rejects empty title, string amount, non-positive amount, and invalid category', () => {
+  it('allows optional and empty note on create', () => {
+    expect(
+      createPipe.transform({
+        title: 'Ăn trưa',
+        amount: 45000,
+        category: 'food',
+        paidBy: 'An',
+      }),
+    ).toEqual({
+      title: 'Ăn trưa',
+      amount: 45000,
+      category: 'food',
+      paidBy: 'An',
+    });
+
+    expect(
+      createPipe.transform({
+        title: 'Ăn trưa',
+        amount: 45000,
+        category: 'food',
+        paidBy: 'An',
+        note: '   ',
+      }),
+    ).toEqual({
+      title: 'Ăn trưa',
+      amount: 45000,
+      category: 'food',
+      paidBy: 'An',
+      note: '',
+    });
+  });
+
+  it('rejects missing/empty paidBy, non-string note, empty title, invalid amount/category', () => {
     expect(() =>
-      createPipe.transform({ title: '   ', amount: 1000, category: 'food' }),
+      createPipe.transform({ title: 'Test', amount: 1000, category: 'food' }),
     ).toThrow(BadRequestException);
 
     expect(() =>
-      createPipe.transform({ title: 'Test', amount: '45000', category: 'food' }),
+      createPipe.transform({
+        title: 'Test',
+        amount: 1000,
+        category: 'food',
+        paidBy: '   ',
+      }),
     ).toThrow(BadRequestException);
 
     expect(() =>
-      createPipe.transform({ title: 'Test', amount: 0, category: 'food' }),
+      createPipe.transform({
+        title: 'Test',
+        amount: 1000,
+        category: 'food',
+        paidBy: 'An',
+        note: 123,
+      }),
     ).toThrow(BadRequestException);
 
     expect(() =>
-      createPipe.transform({ title: 'Test', amount: 1000, category: 'shopping' }),
+      createPipe.transform({
+        title: '   ',
+        amount: 1000,
+        category: 'food',
+        paidBy: 'An',
+      }),
+    ).toThrow(BadRequestException);
+
+    expect(() =>
+      createPipe.transform({
+        title: 'Test',
+        amount: '45000',
+        category: 'food',
+        paidBy: 'An',
+      }),
+    ).toThrow(BadRequestException);
+
+    expect(() =>
+      createPipe.transform({
+        title: 'Test',
+        amount: 0,
+        category: 'food',
+        paidBy: 'An',
+      }),
+    ).toThrow(BadRequestException);
+
+    expect(() =>
+      createPipe.transform({
+        title: 'Test',
+        amount: 1000,
+        category: 'shopping',
+        paidBy: 'An',
+      }),
     ).toThrow(BadRequestException);
   });
 
-  it('validates partial update and strips unknown fields', () => {
+  it('validates partial update with paidBy and note, and strips unknown fields', () => {
     expect(
-      updatePipe.transform({ settled: true, isAdmin: true }),
-    ).toEqual({ settled: true });
+      updatePipe.transform({
+        settled: true,
+        paidBy: '  Bình  ',
+        note: '',
+        isAdmin: true,
+      }),
+    ).toEqual({ settled: true, paidBy: 'Bình', note: '' });
 
+    expect(() => updatePipe.transform({ paidBy: '   ' })).toThrow(
+      BadRequestException,
+    );
+    expect(() => updatePipe.transform({ note: 456 })).toThrow(
+      BadRequestException,
+    );
     expect(() => updatePipe.transform({ amount: 0 })).toThrow(BadRequestException);
     expect(() => updatePipe.transform({ settled: 'true' })).toThrow(
       BadRequestException,

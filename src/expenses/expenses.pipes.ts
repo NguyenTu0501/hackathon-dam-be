@@ -53,6 +53,27 @@ function validateCategory(
   return raw;
 }
 
+function validatePaidBy(raw: unknown, errors: string[]): string | undefined {
+  if (typeof raw !== 'string') {
+    errors.push('paidBy phải là chuỗi');
+    return undefined;
+  }
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    errors.push('paidBy không được trống');
+    return undefined;
+  }
+  return trimmed;
+}
+
+function validateNote(raw: unknown, errors: string[]): string | undefined {
+  if (typeof raw !== 'string') {
+    errors.push('note phải là chuỗi');
+    return undefined;
+  }
+  return raw.trim();
+}
+
 /** Validates that `:id` route param is a positive integer. */
 @Injectable()
 export class ParsePositiveIntPipe implements PipeTransform<string, number> {
@@ -89,12 +110,26 @@ export class CreateExpensePipe implements PipeTransform<unknown, CreateExpenseDt
       value.category === undefined
         ? (errors.push('category là bắt buộc'), undefined)
         : validateCategory(value.category, errors);
+    const paidBy =
+      value.paidBy === undefined
+        ? (errors.push('paidBy không được trống'), undefined)
+        : validatePaidBy(value.paidBy, errors);
+    const note =
+      value.note === undefined ? undefined : validateNote(value.note, errors);
 
-    if (errors.length > 0 || !title || amount === undefined || !category) {
+    if (
+      errors.length > 0 ||
+      !title ||
+      amount === undefined ||
+      !category ||
+      !paidBy
+    ) {
       throw new BadRequestException(errors);
     }
 
-    return { title, amount, category };
+    return note !== undefined
+      ? { title, amount, category, paidBy, note }
+      : { title, amount, category, paidBy };
   }
 }
 
@@ -122,6 +157,16 @@ export class UpdateExpensePipe implements PipeTransform<unknown, UpdateExpenseDt
     if (value.category !== undefined) {
       const category = validateCategory(value.category, errors);
       if (category !== undefined) dto.category = category;
+    }
+
+    if (value.paidBy !== undefined) {
+      const paidBy = validatePaidBy(value.paidBy, errors);
+      if (paidBy !== undefined) dto.paidBy = paidBy;
+    }
+
+    if (value.note !== undefined) {
+      const note = validateNote(value.note, errors);
+      if (note !== undefined) dto.note = note;
     }
 
     if (value.settled !== undefined) {

@@ -69,6 +69,8 @@ export class ExpensesService {
       title: dto.title,
       amount: dto.amount,
       category: dto.category,
+      paidBy: dto.paidBy,
+      note: dto.note ?? '',
       settled: false,
     };
     this.expenses.push(created);
@@ -87,6 +89,12 @@ export class ExpensesService {
     }
     if (dto.category !== undefined) {
       expense.category = dto.category;
+    }
+    if (dto.paidBy !== undefined) {
+      expense.paidBy = dto.paidBy;
+    }
+    if (dto.note !== undefined) {
+      expense.note = dto.note;
     }
     if (dto.settled !== undefined) {
       expense.settled = dto.settled;

@@ -19,6 +19,8 @@ Hệ thống Backend cho ứng dụng **Quỹ Nhóm** — ghi nhận các khoả
   "title": "Ăn trưa thứ Hai",
   "amount": 45000,
   "category": "food",
+  "paidBy": "An",
+  "note": "Bún bò Huế",
   "settled": false
 }
 ```
@@ -29,6 +31,8 @@ Hệ thống Backend cho ứng dụng **Quỹ Nhóm** — ghi nhận các khoả
 | `title` | `string` | Bắt buộc, không rỗng sau khi trim, tối đa 100 ký tự, không trùng (không phân biệt hoa thường) |
 | `amount` | `number` (số nguyên) | Bắt buộc, `>= 1` (đơn vị VND), không chấp nhận dạng chuỗi |
 | `category` | `string` | Bắt buộc, chỉ nhận: `food`, `transport`, `study`, `other` |
+| `paidBy` | `string` | Bắt buộc, không rỗng sau khi trim |
+| `note` | `string` | Tuỳ chọn (optional), có thể để trống (mặc định `""` khi tạo nếu không gửi) |
 | `settled` | `boolean` | Mặc định `false` khi tạo mới, chỉ cập nhật qua `PATCH` |
 
 ## API Endpoints
@@ -38,8 +42,8 @@ Hệ thống Backend cho ứng dụng **Quỹ Nhóm** — ghi nhận các khoả
 | `GET` | `/expenses` | Lấy danh sách khoản chi (hỗ trợ lọc `?category=food`) | `200 OK` |
 | `GET` | `/expenses/summary` | Thống kê `count`, `total`, `unsettled`, `byCategory` | `200 OK` |
 | `GET` | `/expenses/:id` | Lấy chi tiết 1 khoản chi theo `id` | `200 OK` |
-| `POST` | `/expenses` | Tạo khoản chi mới (`title`, `amount`, `category`) | `201 Created` |
-| `PATCH` | `/expenses/:id` | Cập nhật một phần `{ title, amount, category, settled }` | `200 OK` |
+| `POST` | `/expenses` | Tạo khoản chi mới (`title`, `amount`, `category`, `paidBy`, `note?`) | `201 Created` |
+| `PATCH` | `/expenses/:id` | Cập nhật một phần `{ title, amount, category, paidBy, note, settled }` | `200 OK` |
 | `DELETE` | `/expenses/:id` | Xoá khoản chi theo `id` | `204 No Content` |
 
 ### Định dạng lỗi chuẩn
